@@ -619,12 +619,14 @@ export class WallpaperPage extends Adw.PreferencesPage {
 
         const fileUri = `${GLib.get_user_data_dir()}/backgrounds/${file.name}`;
         child.wallpaperUri = fileUri;
-        
+
         this._containerUserWallpapers.insert(child, -1);
 
-        getThumbnail(file.path).then((thumbPath) => {
-          preview.set_file(Gio.File.new_for_path(thumbPath));
-        }).catch(() => {});
+        getThumbnail(file.path)
+          .then((thumbPath) => {
+            preview.set_file(Gio.File.new_for_path(thumbPath));
+          })
+          .catch(() => {});
       });
 
       this._containerUserWallpapers.connect(
@@ -747,47 +749,54 @@ export class WallpaperPage extends Adw.PreferencesPage {
           try {
             const file = Gio.File.new_for_path(path);
             const uri = file.get_uri();
-        
+
             const info = await file.query_info_async(
               "standard::content-type,time::modified",
               Gio.FileQueryInfoFlags.NONE,
               GLib.PRIORITY_DEFAULT,
               null,
             );
-        
+
             const mimeType = info.get_content_type();
             const mtime = info.get_attribute_uint64("time::modified");
-        
+
             let thumb = thumbnailFactory.lookup(uri, mtime);
             if (thumb) return thumb;
-        
-            if (!thumbnailFactory.can_thumbnail(uri, mimeType, mtime)) return path;
-        
+
+            if (!thumbnailFactory.can_thumbnail(uri, mimeType, mtime))
+              return path;
+
             const pixbuf = thumbnailFactory.generate_thumbnail(uri, mimeType);
             if (!pixbuf) return path;
-        
+
             thumbnailFactory.save_thumbnail(pixbuf, uri, mtime);
             thumb = thumbnailFactory.lookup(uri, mtime);
-        
+
             return thumb ?? path;
           } catch (e) {
-            console.error(`Error generating thumbnail for ${path}: ${e.message}`);
+            console.error(
+              `Error generating thumbnail for ${path}: ${e.message}`,
+            );
             return path;
           }
         }
 
         const darkPath = file.pathDark ? file.pathDark : file.pathLight;
-        getThumbnail(darkPath).then((thumbDark) => {
-          try {
-            const pbDark = GdkPixbuf.Pixbuf.new_from_file(thumbDark);
-            const dw = Math.floor(pbDark.get_width() / 2);
-            picDark.set_paintable(Gdk.Texture.new_for_pixbuf(
-              pbDark.new_subpixbuf(dw, 0, dw, pbDark.get_height())
-            ));
-          } catch (e) {
-            picDark.set_file(Gio.File.new_for_path(thumbDark));
-          }
-        }).catch(() => {});
+        getThumbnail(darkPath)
+          .then((thumbDark) => {
+            try {
+              const pbDark = GdkPixbuf.Pixbuf.new_from_file(thumbDark);
+              const dw = Math.floor(pbDark.get_width() / 2);
+              picDark.set_paintable(
+                Gdk.Texture.new_for_pixbuf(
+                  pbDark.new_subpixbuf(dw, 0, dw, pbDark.get_height()),
+                ),
+              );
+            } catch (e) {
+              picDark.set_file(Gio.File.new_for_path(thumbDark));
+            }
+          })
+          .catch(() => {});
       });
 
       this._containerSystemWallpapers.connect(
@@ -1103,46 +1112,46 @@ export class WallpaperPage extends Adw.PreferencesPage {
           : !this._manualColor && activeHex === itemHex;
 
         let cssString = isActive
-          ? `button,  
-               button:active,  
-               button:focus:active {  
-                   background-color: ${color};  
-                   min-width: 20px;  
-                   min-height: 20px;  
-                   border-radius: 50%;  
-                   margin: 6px;  
-                   border: none;  
-                   padding: 0px;  
-                   outline: 3px solid ${color};  
-                   outline-offset: 3px;  
-                   box-shadow: none;  
-                 }  
-                 button:focus {  
-                   outline: 3px solid alpha(${color}, 0.7);  
-                   outline-offset: 3px;  
+          ? `button,
+               button:active,
+               button:focus:active {
+                   background-color: ${color};
+                   min-width: 20px;
+                   min-height: 20px;
+                   border-radius: 50%;
+                   margin: 6px;
+                   border: none;
+                   padding: 0px;
+                   outline: 3px solid ${color};
+                   outline-offset: 3px;
+                   box-shadow: none;
+                 }
+                 button:focus {
+                   outline: 3px solid alpha(${color}, 0.7);
+                   outline-offset: 3px;
                  }`
-          : `button,  
-               button:active,  
-               button:focus:active {  
-                   background-color: ${color};  
-                   min-width: 32px;  
-                   min-height: 32px;  
-                   border-radius: 50%;  
-                   margin: 0px;  
-                   border: none;  
-                   padding: 0px;  
-                   outline: none;  
-                   box-shadow: none;  
-                 }  
-                 button:focus {  
-                   min-width: 20px;  
-                   min-height: 20px;  
-                   margin: 6px;  
-                   border: none;  
-                   padding: 0px;  
-                   outline: 3px solid alpha(${color}, 0.7);  
-                   outline-offset: 3px;  
-                   box-shadow: none;  
+          : `button,
+               button:active,
+               button:focus:active {
+                   background-color: ${color};
+                   min-width: 32px;
+                   min-height: 32px;
+                   border-radius: 50%;
+                   margin: 0px;
+                   border: none;
+                   padding: 0px;
+                   outline: none;
+                   box-shadow: none;
+                 }
+                 button:focus {
+                   min-width: 20px;
+                   min-height: 20px;
+                   margin: 6px;
+                   border: none;
+                   padding: 0px;
+                   outline: 3px solid alpha(${color}, 0.7);
+                   outline-offset: 3px;
+                   box-shadow: none;
                  }`;
         cssProvider.load_from_string(cssString);
       };
