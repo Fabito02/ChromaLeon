@@ -94,8 +94,6 @@ export default class ChromaLeon extends Extension {
       this._settings.set_string("last-error", "");
     });
 
-    this._applyInitialStyles();
-
     this._interfaceSettings = new Gio.Settings({
       schema_id: "org.gnome.desktop.interface",
     });
@@ -107,6 +105,8 @@ export default class ChromaLeon extends Extension {
     this._a11ySettings = new Gio.Settings({
       schema_id: "org.gnome.desktop.a11y.interface",
     });
+
+    this._applyInitialStyles();
 
     this._settings.connectObject(
       "changed::accent-color",
@@ -501,8 +501,6 @@ export default class ChromaLeon extends Extension {
     const fullLight = this._settings.get_boolean("full-light");
     const preferLight = this._settings.get_boolean("prefer-light");
 
-    this._updateColorScheme(preferLight);
-
     await ThemeUtils.updateShellStylesheet(
       this.path,
       color,
@@ -534,6 +532,7 @@ export default class ChromaLeon extends Extension {
     );
 
     const isLight = this._shouldUseLightShell();
+    this._updateColorScheme(isLight);
     const activeFilePath = isLight ? lightFile.get_path() : darkFile.get_path();
 
     if (
@@ -592,9 +591,9 @@ export default class ChromaLeon extends Extension {
   }
 
   _shouldUseLightShell() {
-    const preferLight = this._settings.get_boolean("prefer-light");
+    const preferLight = this._settings?.get_boolean("prefer-light") ?? false;
     const systemColorScheme =
-      this._interfaceSettings.get_string("color-scheme");
+      this._interfaceSettings?.get_string("color-scheme") ?? "default";
 
     if (preferLight) {
       return systemColorScheme !== "prefer-dark";
