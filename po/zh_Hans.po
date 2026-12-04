@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 02:21-0300\n"
+"POT-Creation-Date: 2026-12-04 10:44-0300\n"
 "PO-Revision-Date: 2026-10-03 09:51+0000\n"
 "Last-Translator: lein <cayin0219@outlook.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -469,11 +469,11 @@ msgstr "壁纸添加成功！"
 msgid "Error copying wallpaper: "
 msgstr "壁纸复制失败： "
 
-#: ui/wallpaperPage.js:945
+#: ui/wallpaperPage.js:954
 msgid "Unable to load colors."
 msgstr "加载颜色失败。"
 
-#: ui/wallpaperPage.js:1039
+#: ui/wallpaperPage.js:1048
 msgid "Select Color"
 msgstr "选择颜色"
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 02:21-0300\n"
+"POT-Creation-Date: 2026-12-04 10:44-0300\n"
 "PO-Revision-Date: 2026-10-02 06:51+0000\n"
 "Last-Translator: Adam Lewicki <a.lewicki95@gmail.com>\n"
 "Language-Team: Polish <https://hosted.weblate.org/projects/chromaleon/"
@@ -490,11 +490,11 @@ msgstr "Pomyślnie dodano tło!"
 msgid "Error copying wallpaper: "
 msgstr "Błąd podczas kopiowania tła: "
 
-#: ui/wallpaperPage.js:945
+#: ui/wallpaperPage.js:954
 msgid "Unable to load colors."
 msgstr "Nie można załadować kolorów."
 
-#: ui/wallpaperPage.js:1039
+#: ui/wallpaperPage.js:1048
 msgid "Select Color"
 msgstr "Wybierz kolor"
 

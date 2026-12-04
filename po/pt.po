@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 02:21-0300\n"
+"POT-Creation-Date: 2026-12-04 10:44-0300\n"
 "PO-Revision-Date: 2026-10-09 16:51+0000\n"
 "Last-Translator: Eduardo Barbosa <eduardorbarbosa@pm.me>\n"
 "Language-Team: Portuguese <https://hosted.weblate.org/projects/chromaleon/"
@@ -486,11 +486,11 @@ msgstr "Plano de fundo adicionado com sucesso!"
 msgid "Error copying wallpaper: "
 msgstr "Erro ao copiar o fundo: "
 
-#: ui/wallpaperPage.js:945
+#: ui/wallpaperPage.js:954
 msgid "Unable to load colors."
 msgstr "Não foi possível carregar as cores."
 
-#: ui/wallpaperPage.js:1039
+#: ui/wallpaperPage.js:1048
 msgid "Select Color"
 msgstr "Selecionar Cor"
 

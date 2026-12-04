@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 02:21-0300\n"
+"POT-Creation-Date: 2026-12-04 10:44-0300\n"
 "PO-Revision-Date: 2026-10-08 14:47+0000\n"
 "Last-Translator: Fabiano Júnior Lima Barbosa "
 "<fabianojuniorlimaba2@gmail.com>\n"
@@ -447,11 +447,11 @@ msgstr "வால்பேப்பர் சேர்க்கப்பட்�
 msgid "Error copying wallpaper: "
 msgstr ""
 
-#: ui/wallpaperPage.js:945
+#: ui/wallpaperPage.js:954
 msgid "Unable to load colors."
 msgstr "வண்ணங்களை ஏற்ற முடியவில்லை."
 
-#: ui/wallpaperPage.js:1039
+#: ui/wallpaperPage.js:1048
 #, fuzzy
 msgid "Select Color"
 msgstr "உச்சரிப்பு நிறம்"
