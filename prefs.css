@@ -20,13 +20,18 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-.wallpaper-preview {
-  border-radius: 8px;
+.wallpaper-preview,
+.wallpaper-overlay {
+  border-radius: 10px;
+  overflow: hidden;
 }
 
-button.wallpaper-button {
-  padding: 0;
-  border-radius: 8px;
+.wallpaper-group > box > box > list {
+    border-radius: 16px;
+}
+
+.wallpaper-group flowboxchild {
+    border-radius: 12px;
 }
 
 .heart-button {

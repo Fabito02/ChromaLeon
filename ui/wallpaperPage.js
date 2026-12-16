@@ -113,6 +113,7 @@ export class WallpaperPage extends Adw.PreferencesPage {
 
   _buildUI() {
     const wallpaperGroup = new Adw.PreferencesGroup();
+    wallpaperGroup.add_css_class("wallpaper-group");
 
     this.add(wallpaperGroup);
 
@@ -212,6 +213,7 @@ export class WallpaperPage extends Adw.PreferencesPage {
       header_suffix: addWallpapersButton,
     });
     this.add(wallpapersListGroup);
+    wallpapersListGroup.add_css_class("wallpaper-group");
 
     const wallpapersList = new Adw.PreferencesRow({
       activatable: false,
