@@ -245,7 +245,7 @@ export default class ChromaLeon extends Extension {
   }
 
   disable() {
-    // Necessary to keep accent colors consistent when unlocking the session
+    // The unlock-dialog is necessary to maintain theme consistency on the lock screen
 
     clearRecolorTimeout();
 
