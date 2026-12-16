@@ -694,8 +694,11 @@ export class WallpaperPage extends Adw.PreferencesPage {
           can_focus: true,
         });
 
-        const overlay = new Gtk.Overlay();
+        const overlay = new Gtk.Overlay({
+          overflow: Gtk.Overflow.HIDDEN,
+        });
         overlay.add_css_class("wallpaper-overlay");
+        overlay.add_css_class("wallpaper-preview");
 
         const cardBox = new Gtk.Box({
           orientation: Gtk.Orientation.HORIZONTAL,
@@ -705,7 +708,42 @@ export class WallpaperPage extends Adw.PreferencesPage {
           can_target: false,
         });
         cardBox.add_css_class("wallpaper-preview");
+
+        const picLight = new Gtk.Picture({
+          can_shrink: true,
+          content_fit: Gtk.ContentFit.COVER,
+          hexpand: true,
+          vexpand: true,
+        });
+        cardBox.append(picLight);
+
+        const rightOverlayBox = new Gtk.Box({
+          orientation: Gtk.Orientation.HORIZONTAL,
+          homogeneous: true,
+          hexpand: true,
+          vexpand: true,
+          overflow: Gtk.Overflow.HIDDEN,
+          can_target: false,
+        });
+        rightOverlayBox.add_css_class("wallpaper-preview");
+
+        const spacer = new Gtk.Box({
+          can_target: false,
+        });
+
+        const picDark = new Gtk.Picture({
+          can_shrink: true,
+          content_fit: Gtk.ContentFit.COVER,
+          hexpand: true,
+          vexpand: true,
+          can_target: false,
+        });
+
+        rightOverlayBox.append(spacer);
+        rightOverlayBox.append(picDark);
+
         overlay.set_child(cardBox);
+        overlay.add_overlay(rightOverlayBox);
 
         if (file.slideshow) {
           const clockIcon = new Gtk.Image({
@@ -718,23 +756,8 @@ export class WallpaperPage extends Adw.PreferencesPage {
           overlay.add_overlay(clockIcon);
         }
 
-        const picLight = new Gtk.Picture({
-          can_shrink: true,
-          content_fit: Gtk.ContentFit.COVER,
-          hexpand: true,
-          vexpand: true,
-        });
-        cardBox.append(picLight);
-
-        const picDark = new Gtk.Picture({
-          can_shrink: true,
-          content_fit: Gtk.ContentFit.COVER,
-          hexpand: true,
-          vexpand: true,
-        });
-        cardBox.append(picDark);
-
         child.set_child(overlay);
+
         const systemUris = {
           dark: Gio.File.new_for_path(
             file.pathDark || file.pathLight,
@@ -745,41 +768,16 @@ export class WallpaperPage extends Adw.PreferencesPage {
         child.wallpaperUris = systemUris;
         this._containerSystemWallpapers.insert(child, -1);
 
-        async function getThumbnail(path) {
-          try {
-            const file = Gio.File.new_for_path(path);
-            const uri = file.get_uri();
-
-            const info = await file.query_info_async(
-              "standard::content-type,time::modified",
-              Gio.FileQueryInfoFlags.NONE,
-              GLib.PRIORITY_DEFAULT,
-              null,
-            );
-
-            const mimeType = info.get_content_type();
-            const mtime = info.get_attribute_uint64("time::modified");
-
-            let thumb = thumbnailFactory.lookup(uri, mtime);
-            if (thumb) return thumb;
-
-            if (!thumbnailFactory.can_thumbnail(uri, mimeType, mtime))
-              return path;
-
-            const pixbuf = thumbnailFactory.generate_thumbnail(uri, mimeType);
-            if (!pixbuf) return path;
-
-            thumbnailFactory.save_thumbnail(pixbuf, uri, mtime);
-            thumb = thumbnailFactory.lookup(uri, mtime);
-
-            return thumb ?? path;
-          } catch (e) {
-            console.error(
-              `Error generating thumbnail for ${path}: ${e.message}`,
-            );
-            return path;
-          }
-        }
+        getThumbnail(file.pathLight)
+          .then((thumbLight) => {
+            try {
+              const pbLight = GdkPixbuf.Pixbuf.new_from_file(thumbLight);
+              picLight.set_paintable(Gdk.Texture.new_for_pixbuf(pbLight));
+            } catch (e) {
+              picLight.set_file(Gio.File.new_for_path(thumbLight));
+            }
+          })
+          .catch(() => {});
 
         const darkPath = file.pathDark ? file.pathDark : file.pathLight;
         getThumbnail(darkPath)
