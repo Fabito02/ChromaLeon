@@ -1,6 +1,6 @@
 {
   "name": "ChromaLeon",
-  "description": "Change your system accent colors dynamically based on your wallpaper.\n\nAdapt your GNOME Shell, Adwaita apps, adw-gtk3, and folder/app icons like a chameleon.",
+  "description": "Dynamically change your system's accent colors based on your wallpaper. \n\nAdapt your GNOME Shell themes, apps, icons, and more, just like a chameleon!",
   "uuid": "user-accent-colors@fabito02",
   "url": "https://github.com/Fabito02/ChromaLeon",
   "shell-version": ["50", "51"],
