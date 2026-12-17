@@ -22,7 +22,7 @@
 
 .wallpaper-preview,
 .wallpaper-overlay {
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
 }
 
@@ -31,7 +31,7 @@
 }
 
 .wallpaper-group flowboxchild {
-    border-radius: 12px;
+    border-radius: 10px;
 }
 
 .heart-button {

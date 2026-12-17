@@ -57,6 +57,7 @@ export default class ChromaLeon extends Extension {
     this._dirty = null;
     this._a11ySettings = null;
     this._cancellable = null;
+    this._wallpaperCancellable = null;
     this._opChain = Promise.resolve();
     this._customStylesheet = null;
     this._lastErrorId = null;
@@ -118,16 +119,20 @@ export default class ChromaLeon extends Extension {
 
     this._applyInitialStyles();
 
+    const handleColorChange = () =>
+      this._runOperation(async (cancellable) => {
+        await this._updateStyles(
+          this._settings.get_boolean("recolor-folders"),
+          true,
+          cancellable,
+        );
+      });
+
     this._settings.connectObject(
       "changed::accent-color",
-      () =>
-        this._runOperation(async (cancellable) => {
-          await this._updateStyles(
-            this._settings.get_boolean("recolor-folders"),
-            true,
-            cancellable,
-          );
-        }),
+      handleColorChange,
+      "changed::tint-color",
+      handleColorChange,
       "changed::gnome-colors",
       () =>
         this._runOperation(async (cancellable) => {
@@ -178,12 +183,10 @@ export default class ChromaLeon extends Extension {
 
     this._interfaceSettings.connectObject(
       "changed::color-scheme",
-      () =>
-        this._runOperation(async (cancellable) => {
-          this._loadShellStylesheet(cancellable);
-
-          await this._autoApplyWallpaperColor(null, cancellable);
-        }),
+      () => {
+        this._loadShellStylesheet();
+        this._applyWallpaperColor();
+      },
       "changed::accent-color",
       () => {
         if (this._settings.get_boolean("gnome-colors")) {
@@ -202,10 +205,8 @@ export default class ChromaLeon extends Extension {
       if (this._lastWallpaperUri === currentUri) return;
       this._lastWallpaperUri = currentUri;
 
-      this._runOperation(async (cancellable) => {
-        this._settings.set_boolean("custom-color", false);
-        await this._autoApplyWallpaperColor(null, cancellable);
-      });
+      this._settings.set_boolean("custom-color", false);
+      this._applyWallpaperColor();
       return GLib.SOURCE_REMOVE;
     };
 
@@ -315,6 +316,8 @@ export default class ChromaLeon extends Extension {
     this._reloadGtkStylesheet();
     this._updateColorScheme(this._savedColorScheme);
 
+    this._wallpaperCancellable?.cancel();
+    this._wallpaperCancellable = null;
     this._cancellable?.cancel();
     this._cancellable = null;
     this._opChain = Promise.resolve();
@@ -361,6 +364,21 @@ export default class ChromaLeon extends Extension {
           }
         }
       });
+  }
+
+  _applyWallpaperColor(forceRecalculate = false) {
+    this._wallpaperCancellable?.cancel();
+    this._wallpaperCancellable = new Gio.Cancellable();
+
+    this._autoApplyWallpaperColor(
+      null,
+      this._wallpaperCancellable,
+      forceRecalculate,
+    ).catch((e) => {
+      if (!isCancelledError(e)) {
+        this._settings?.set_string("last-error", e.message ?? String(e));
+      }
+    });
   }
 
   _markDirty(...flags) {
@@ -430,10 +448,8 @@ export default class ChromaLeon extends Extension {
           () => {
             this._fileDebounceId = null;
             this._watchWallpaperFile(uri);
-            this._runOperation(async (cancellable) => {
-              this._settings.set_boolean("custom-color", false);
-              await this._autoApplyWallpaperColor(null, cancellable, true);
-            });
+            this._settings.set_boolean("custom-color", false);
+            this._applyWallpaperColor(true);
             return GLib.SOURCE_REMOVE;
           },
         );
@@ -468,6 +484,8 @@ export default class ChromaLeon extends Extension {
       return;
     }
 
+    let tint = null;
+
     if (!color) {
       const uri = this._getWallpaperUri();
       const colorCache = await getColorCache(cancellable);
@@ -475,21 +493,30 @@ export default class ChromaLeon extends Extension {
 
       if (
         !forceRecalculate &&
-        cached?.persistentColor &&
+        cached?.persistentAccentColor &&
+        cached?.persistentTintColor &&
         this._settings.get_boolean("persistent-choices")
       ) {
-        color = cached.persistentColor;
-      } else if (!forceRecalculate && cached?.vibrant) {
-        color = cached.vibrant;
+        color = cached.persistentAccentColor;
+        tint = cached.persistentTintColor;
+      } else if (!forceRecalculate && cached?.accent && cached?.tint) {
+        color = cached.accent;
+        tint = cached.tint;
       } else {
-        color = await ColorUtils.calculateVibrantColor(uri);
+        [color, tint = color] = await ColorUtils.calculateVibrantColors(uri);
 
         if (color) {
           await writeColorCacheFile(
             uri,
             forceRecalculate
-              ? { vibrant: color, persistentColor: null, all_colors: null }
-              : { vibrant: color },
+              ? {
+                  accent: color,
+                  tint,
+                  persistentAccentColor: null,
+                  persistentTintColor: null,
+                  all_colors: null,
+                }
+              : { accent: color, tint },
             cancellable,
           );
         }
@@ -499,6 +526,8 @@ export default class ChromaLeon extends Extension {
     throwIfCancelled(cancellable);
 
     const currentColor = this._settings.get_string("accent-color");
+
+    if (tint) this._settings.set_string("tint-color", tint);
 
     if (color && color !== currentColor) {
       this._settings.set_string("accent-color", color);
@@ -564,6 +593,7 @@ export default class ChromaLeon extends Extension {
     throwIfCancelled(cancellable);
 
     const color = this._settings.get_string("accent-color");
+    const tintColor = this._settings.get_string("tint-color");
     const darker = this._settings.get_boolean("darker");
     const tintShell = this._settings.get_boolean("tint-shell");
     const gnomeColors = this._settings.get_boolean("gnome-colors");
@@ -574,6 +604,7 @@ export default class ChromaLeon extends Extension {
     await ThemeUtils.updateShellStylesheet(
       this.path,
       color,
+      tintColor,
       tintShell,
       darker,
       gnomeColors,
@@ -639,6 +670,7 @@ export default class ChromaLeon extends Extension {
     throwIfCancelled(cancellable);
 
     const color = this._settings.get_string("accent-color");
+    const tintColor = this._settings.get_string("tint-color");
     const gtk3 = this._settings.get_boolean("tint-gtk3");
     const darker = this._settings.get_boolean("darker");
     const isDark =
@@ -650,6 +682,7 @@ export default class ChromaLeon extends Extension {
     await ThemeUtils.updateGtkStylesheet(
       this.path,
       color,
+      tintColor,
       tintApps,
       isDark,
       gtk3,

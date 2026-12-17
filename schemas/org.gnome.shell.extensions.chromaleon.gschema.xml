@@ -5,20 +5,28 @@
         path="/org/gnome/shell/extensions/chromaleon/"
     >
     <key name="accent-color" type="s">
-      <default>'#785ef0'</default>
-      <summary>Accent Color</summary>
-      <description
-            >The custom color applied to GNOME Shell and GTK elements.</description>
+        <default>'#785ef0'</default>
+        <summary>Accent Color</summary>
+        <description
+            >The custom accent color applied to GNOME Shell and GTK elements.</description>
+    </key>
+    <key name="tint-color" type="s">
+        <default>'#785ef0'</default>
+        <summary>Accent Color</summary>
+        <description
+            >The tint color applied to GNOME Shell and GTK elements.</description>
     </key>
     <key name="gnome-colors" type="b">
       <default>false</default>
       <summary>Gnome Colors</summary>
-      <description>Use native GNOME colors instead of wallpaper colors.</description>
+      <description
+            >Use native GNOME colors instead of wallpaper colors.</description>
     </key>
     <key name="prefer-light" type="b">
       <default>false</default>
       <summary>Prefer Light</summary>
-      <description>Prefer light color over dark color (light theme).</description>
+      <description
+            >Prefer light color over dark color (light theme).</description>
     </key>
     <key name="full-light" type="b">
       <default>false</default>
@@ -34,8 +42,7 @@
     <key name="tint-panel" type="b">
       <default>true</default>
       <summary>Tint Panel</summary>
-      <description
-            >Tints the panel with the color of your choice.</description>
+      <description>Tints the panel with the color of your choice.</description>
     </key>
     <key name="tint-apps" type="b">
       <default>false</default>
@@ -58,8 +65,7 @@
     <key name="darker" type="b">
       <default>false</default>
       <summary>Darker Tint</summary>
-      <description
-            >Applies a darker tint.</description>
+      <description>Applies a darker tint.</description>
     </key>
     <key name="custom-color" type="b">
       <default>false</default>
@@ -114,8 +120,7 @@
     <key name="user-themes-warning" type="b">
       <default>true</default>
       <summary>User Themes Warning</summary>
-      <description
-            >User Themes incompatibility warning.
+      <description>User Themes incompatibility warning.
       </description>
     </key>
   </schema>

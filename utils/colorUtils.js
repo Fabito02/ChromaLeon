@@ -24,10 +24,10 @@ import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import GdkPixbuf from "gi://GdkPixbuf";
 
-export function calculateVibrantColor(uri) {
+export function calculateVibrantColors(uri) {
   return new Promise((resolve) => {
     if (!uri || !uri.startsWith("file://")) {
-      resolve(null);
+      resolve([]);
       return;
     }
 
@@ -47,8 +47,7 @@ export function calculateVibrantColor(uri) {
 
           stream.close_async(GLib.PRIORITY_DEFAULT, null, () => {});
 
-          let color = _processPixbuf(pixbuf);
-          resolve(color);
+          resolve(_processPixbuf(pixbuf));
         },
       );
     });
@@ -126,7 +125,6 @@ function _processPixbuf(pixbuf) {
   let channels = pixbuf.get_n_channels();
   let width = pixbuf.get_width();
   let height = pixbuf.get_height();
-  let totalPixels = width * height;
   let colorMap = new Map();
 
   for (let y = 0; y < height; y++) {
@@ -162,15 +160,6 @@ function _processPixbuf(pixbuf) {
     });
   }
 
-  if (colorsList.length === 0) return null;
-
-  let dominant = colorsList[0];
-  for (let color of colorsList) {
-    if (color.count > dominant.count) {
-      dominant = color;
-    }
-  }
-
   let vibrantRanking = [...colorsList].sort((a, b) => {
     let lScoreA = 1 - Math.abs(a.l - 50) / 50;
     let lScoreB = 1 - Math.abs(b.l - 50) / 50;
@@ -179,32 +168,25 @@ function _processPixbuf(pixbuf) {
     return scoreB - scoreA;
   });
 
-  let chosen = null;
-  let weightD = dominant.s * (1 - Math.abs(dominant.l - 50) / 50);
+  const picked = [];
+  for (const color of vibrantRanking) {
+    _adjustContrast(color);
 
-  for (let color of vibrantRanking) {
-    let weight = color.s * (1 - Math.abs(color.l - 50) / 50);
-    let diff = weight - weightD;
+    const isSimilar = picked.some((used) => {
+      const hueDiff = Math.abs(color.h - used.h);
+      return (
+        used.hex === color.hex ||
+        (Math.min(hueDiff, 360 - hueDiff) < 25 &&
+          Math.abs(color.s - used.s) < 20 &&
+          Math.abs(color.l - used.l) < 20)
+      );
+    });
 
-    if (diff > 0) {
-      let ratio = Math.min(1.0, diff / 50.0);
-      let minPct = 0.1 - 0.1 * ratio;
-      let minCount = Math.floor(totalPixels * minPct);
-
-      if (color.count >= minCount) {
-        chosen = color;
-        break;
-      }
-    }
+    if (!isSimilar) picked.push(color);
+    if (picked.length === 2) break;
   }
 
-  if (chosen === null) {
-    chosen = dominant;
-  }
-
-  _adjustContrast(chosen);
-
-  return chosen.hex;
+  return picked.map((color) => color.hex);
 }
 
 export const toHex = (val) =>

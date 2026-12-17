@@ -48,8 +48,6 @@ const GNOME_ACCENTS_HEX = {
   slate: "#6f8396",
 };
 
-// Compensate for GNOME Shell lacking dedicated hover/active rules for items
-// inside elevated .quick-toggle-menu cards.
 const QUICK_TOGGLE_MENU_ITEM_HOVER_DARK = `
 .quick-toggle-menu .popup-menu-item:hover,
 .quick-toggle-menu .popup-menu-item:selected,
@@ -152,6 +150,7 @@ export function removeGtkStylesheet() {
 export async function updateShellStylesheet(
   extensionPath,
   color,
+  tintColor,
   tinted,
   darker,
   gnomeColors,
@@ -167,10 +166,11 @@ export async function updateShellStylesheet(
   const homeDir = GLib.get_home_dir();
 
   let accentValue = gnomeColors ? "-st-accent-color" : color;
+  const tintValue = gnomeColors ? accentValue : tintColor || color;
 
   const panelStyle = (colorBg, pctBg, colorShadow, pctShadow) =>
     tintPanel
-      ? `#panel {\n      background-color: st-mix(${accentValue}, ${colorBg}, ${pctBg});\n      box-shadow: inset 0 -0.5px 0 0 st-mix(${accentValue}, ${colorShadow}, ${pctShadow}%);\n    }\n\n`
+      ? `#panel {\n      background-color: st-mix(${tintValue}, ${colorBg}, ${pctBg});\n      box-shadow: inset 0 -0.5px 0 0 st-mix(${tintValue}, ${colorShadow}, ${pctShadow}%);\n    }\n\n`
       : "";
 
   let cssPanel = "";
@@ -273,6 +273,7 @@ export async function updateShellStylesheet(
       let cssLight =
         textLight
           .replace(/@@ACCENT@@/g, accentValue)
+          .replace(/@@TINT@@/g, tintValue)
           .replace(/-st-accent-color/g, accentValue)
           .replace(/@@PANEL@@/g, cssPanel)
           .replace(
@@ -283,6 +284,7 @@ export async function updateShellStylesheet(
       let cssDark =
         textDark
           .replace(/@@ACCENT@@/g, accentValue)
+          .replace(/@@TINT@@/g, tintValue)
           .replace(/-st-accent-color/g, accentValue)
           .replace(/@@PANEL@@/g, darker ? cssPanelDarker : cssPanelDark)
           .replace(
@@ -292,6 +294,7 @@ export async function updateShellStylesheet(
 
       let customStylesheet = textCustom
         .replace(/@@ACCENT@@/g, accentValue)
+        .replace(/@@TINT@@/g, tintValue)
         .replace(/-st-accent-color/g, accentValue)
         .replace(
           /@@TINT_STRENGTH@@/g,
@@ -327,6 +330,7 @@ export async function updateShellStylesheet(
 export async function updateGtkStylesheet(
   extensionPath,
   color,
+  tintColor,
   tinted,
   isDark,
   tintGTK3,
@@ -384,9 +388,10 @@ export async function updateGtkStylesheet(
           /@@TINT_STRENGTH_CARD@@/g,
           getConvertedStrength(tintStrength, true, 0.06),
         );
+      const tint = `@define-color chromaleon_tint_color ${gnomeColors ? "@accent_bg_color" : tintColor || color};\n`;
       accentContent = gnomeColors
-        ? css
-        : `@define-color accent_bg_color ${color};\n@define-color accent_color oklab(from ${color} min(l, 0.5) a b);\n\n${css}`;
+        ? `${tint}\n${css}`
+        : `@define-color accent_bg_color ${color};\n@define-color accent_color oklab(from ${color} min(l, 0.5) a b);\n${tint}\n${css}`;
     } else {
       accentContent = gnomeColors
         ? ""
@@ -441,7 +446,7 @@ export async function updateGtkStylesheet(
           /@@TINT_STRENGTH_CARD@@/g,
           getConvertedStrength(tintStrength, true, 0.06),
         );
-      accentContent = `@define-color accent_bg_color ${color};\n@define-color accent_color mix(${color},${isDark ? "white,0.4" : "black,0.17"});\n\n${css}`;
+      accentContent = `@define-color accent_bg_color ${color};\n@define-color accent_color mix(${color},${isDark ? "white,0.4" : "black,0.17"});\n@define-color chromaleon_tint_color ${gnomeColors ? "@accent_bg_color" : tintColor || color};\n\n${css}`;
     } else {
       accentContent = `@define-color accent_bg_color ${color};\n@define-color accent_color mix(${color},${isDark ? "white,0.4" : "black,0.17"});\n`;
     }
