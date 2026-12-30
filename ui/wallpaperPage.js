@@ -21,6 +21,7 @@
  */
 
 import Adw from "gi://Adw";
+import { watchWaywallen } from "../utils/waywallen.js";
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import Gdk from "gi://Gdk";
@@ -106,9 +107,6 @@ export class WallpaperPage extends Adw.PreferencesPage {
     this._setupSignals();
 
     this._loadWallpapersAsync();
-    this._runOperation(async (cancellable) => {
-      await this._updateWallpaperUI(cancellable);
-    });
   }
 
   _buildUI() {
@@ -293,10 +291,15 @@ export class WallpaperPage extends Adw.PreferencesPage {
       handleBgChange,
     );
 
+    this._stopWaywallen = watchWaywallen(this._settings, (uri) => {
+      this._waywallenUri = uri;
+      handleBgChange();
+    });
     this.connect("destroy", () => this._onDestroy());
   }
 
   _onDestroy() {
+    this._stopWaywallen();
     if (this._settingsId) this._settings.disconnect(this._settingsId);
     if (this._persistentChoicesId)
       this._settings.disconnect(this._persistentChoicesId);
@@ -817,9 +820,9 @@ export class WallpaperPage extends Adw.PreferencesPage {
 
     let colorScheme = this._interfaceSettings.get_string("color-scheme");
     let uri =
-      colorScheme === "prefer-dark"
+      this._waywallenUri ?? (colorScheme === "prefer-dark"
         ? this._bgSettings.get_string("picture-uri-dark")
-        : this._bgSettings.get_string("picture-uri");
+        : this._bgSettings.get_string("picture-uri"));
 
     if (uri && !uri.startsWith("file://") && uri.startsWith("/")) {
       uri = Gio.File.new_for_path(uri).get_uri();

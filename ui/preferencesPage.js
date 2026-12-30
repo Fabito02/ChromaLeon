@@ -153,6 +153,13 @@ export class PreferencesPage extends Adw.PreferencesPage {
     });
     colorsGroup.add(persistentChoicesRow);
 
+    const waywallenRow = new Adw.SwitchRow({
+      title: _("Waywallen wallpapers"),
+      subtitle: _("Use the active Waywallen wallpaper for accent colors."),
+    });
+    colorsGroup.add(waywallenRow);
+    this._settings.bind("use-waywallen", waywallenRow, "active", Gio.SettingsBindFlags.DEFAULT);
+
     const preferLightRow = new Adw.ExpanderRow({
       title: _("Prefer Light Style"),
       subtitle: _("Use a light style for the Shell in the light theme."),

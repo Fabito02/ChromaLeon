@@ -61,6 +61,11 @@
       <description
             >Applies a darker tint.</description>
     </key>
+    <key name="use-waywallen" type="b">
+      <default>false</default>
+      <summary>Use Waywallen wallpapers</summary>
+      <description>Use Waywallen as the wallpaper source when it is running.</description>
+    </key>
     <key name="custom-color" type="b">
       <default>false</default>
       <summary>Custom Color</summary>

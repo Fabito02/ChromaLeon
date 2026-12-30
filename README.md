@@ -57,6 +57,18 @@ Change your GNOME Shell, Adwaita, adw-gtk3, and app/folder icons accent colors d
 
 ---
 
+### Optional: Waywallen wallpapers
+
+Enable **Preferences → Colors → Waywallen wallpapers** to use Waywallen's
+active wallpaper for the accent and palette. ChromaLeon reads the wallpaper ID
+from the session bus and looks it up in Waywallen's local catalog (native or
+Flatpak installation). This requires `sqlite3` with JSON output on the host.
+Images are used directly; Wallpaper Engine scene and web projects use their
+preview image. For videos, install `ffmpegthumbnailer` or `ffmpeg` to sample a
+frame. If neither is available, ChromaLeon uses the item's preview when present.
+When the daemon stops or the item cannot be resolved, the ordinary GNOME
+wallpaper is used again. The integration is off by default.
+
 ## Translation
 
 <div align="center">

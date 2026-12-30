@@ -22,6 +22,7 @@ import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
 import * as ColorUtils from "./utils/colorUtils.js";
+import { watchWaywallen } from "./utils/waywallen.js";
 import * as FileUtils from "./utils/fileUtils.js";
 import * as ThemeUtils from "./utils/themeUtils.js";
 import { clearRecolorTimeout } from "./utils/recolorUtils.js";
@@ -197,6 +198,7 @@ export default class ChromaLeon extends Extension {
     );
 
     const handleWallpaperChange = async () => {
+      if (this._waywallenUri) return;
       let currentUri = this._getWallpaperUri();
 
       if (this._lastWallpaperUri === currentUri) return;
@@ -219,6 +221,17 @@ export default class ChromaLeon extends Extension {
 
     this._lastWallpaperUri = this._getWallpaperUri();
     this._watchWallpaperFile(this._lastWallpaperUri);
+
+    this._stopWaywallen = watchWaywallen(this._settings, (uri) => {
+      const previous = this._waywallenUri;
+      this._waywallenUri = uri;
+      if (previous === uri || (!previous && !uri)) return;
+      this._runOperation(async (cancellable) => {
+        if (previous !== undefined)
+          this._settings.set_boolean("custom-color", false);
+        await this._autoApplyWallpaperColor(null, cancellable);
+      });
+    });
 
     this._configId = this._settings.connect("changed::create-shortcut", () => {
       this._updateDesktopFile();
@@ -249,6 +262,8 @@ export default class ChromaLeon extends Extension {
 
     clearRecolorTimeout();
 
+    this._stopWaywallen();
+    this._waywallenUri = undefined;
     this._clearWallpaperMonitor();
 
     this._settings?.disconnectObject(this);
@@ -361,7 +376,7 @@ export default class ChromaLeon extends Extension {
           }
         }
       });
-  }
+    }
 
   _markDirty(...flags) {
     if (!this._dirty) this._dirty = new Set();
@@ -421,7 +436,7 @@ export default class ChromaLeon extends Extension {
     this._wallpaperMonitorId = this._wallpaperMonitor.connect(
       "changed",
       (_m, _f, _o, event) => {
-        if (!WALLPAPER_EVENTS.has(event)) return;
+        if (this._waywallenUri || !WALLPAPER_EVENTS.has(event)) return;
 
         this._clearReloadTimeout("_fileDebounceId");
         this._fileDebounceId = GLib.timeout_add(
@@ -429,6 +444,7 @@ export default class ChromaLeon extends Extension {
           250,
           () => {
             this._fileDebounceId = null;
+            if (this._waywallenUri) return GLib.SOURCE_REMOVE;
             this._watchWallpaperFile(uri);
             this._runOperation(async (cancellable) => {
               this._settings.set_boolean("custom-color", false);
@@ -469,7 +485,7 @@ export default class ChromaLeon extends Extension {
     }
 
     if (!color) {
-      const uri = this._getWallpaperUri();
+      const uri = this._waywallenUri ?? this._getWallpaperUri();
       const colorCache = await getColorCache(cancellable);
       const cached = colorCache[uri];
 
